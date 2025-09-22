@@ -1,0 +1,11 @@
+{"qid": "Q1", "query": "BM25와 dense retriever를 통합하는 전략은?", "gold_docs": ["bm25_guide", "dense_hybrid"]}
+{"qid": "Q2", "query": "문장별 인용을 강제하는 RAG 프롬프트 설계 방법은?", "gold_docs": ["rag_prompt"]}
+{"qid": "Q3", "query": "최신 LLM 파인튜닝 기법의 주요 특징은?", "gold_docs": ["llm_finetuning_2024"], "needs_web": true}
+{"qid": "Q4", "query": "PDF 문서를 청킹할 때 권장 길이와 겹침은?", "gold_docs": ["chunking_rules"]}
+{"qid": "Q5", "query": "웹 검색 엔진 스코어를 재랭킹하는 절차는?", "gold_docs": ["rerank_pipeline"]}
+{"qid": "Q6", "query": "Agentic RAG 루프의 단계와 각 단계의 역할을 비교해줘", "gold_docs": ["agentic_rag"]}
+{"qid": "Q7", "query": "nDCG와 Recall의 차이점을 설명해줘", "gold_docs": ["metric_ndcg", "metric_recall"]}
+{"qid": "Q8", "query": "Latency P95를 측정하는 방법은?", "gold_docs": ["latency_measure"]}
+{"qid": "Q9", "query": "Sentence-transformers 모델을 선택할 때 고려할 수치형 판단 기준은?", "gold_docs": ["sbert_metrics"]}
+{"qid": "Q10", "query": "정책 변경 사항을 기준으로 최신 정보를 수집하는 절차를 설명해줘", "gold_docs": ["policy_updates"], "needs_web": true}
+{"qid": "Q11", "query": "클라우드 비용 비교를 위한 다단계 평가 방법은?", "gold_docs": ["cloud_cost_eval"], "needs_web": true}
