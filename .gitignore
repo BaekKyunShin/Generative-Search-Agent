@@ -1,0 +1,8 @@
+.DS_Store
+.env
+index/*
+!index/.gitkeep
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
