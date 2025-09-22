@@ -50,6 +50,17 @@ strict = true
 warn_unused_configs = true
 mypy_path = "agent"
 
+[[tool.mypy.overrides]]
+module = [
+  "dotenv",
+  "pydantic_settings",
+  "tqdm",
+  "chromadb",
+  "chromadb.api",
+  "chromadb.utils",
+]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 addopts = "-q"
 testpaths = ["tests"]

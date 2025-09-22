@@ -5,15 +5,15 @@ import argparse
 import json
 import logging
 from pathlib import Path
-from typing import Iterable, List
+from typing import Any, Iterable, List, Mapping
 
 from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from tqdm import tqdm
 
 import chromadb
-from chromadb.api import Collection
-from chromadb.errors import CollectionNotFoundError, InvalidCollectionException
+# Chroma exceptions/APIs can change across versions. Avoid version-specific
+# exception imports and use get_or_create where possible.
 from chromadb.utils import embedding_functions
 
 from agent.utils.chunk import ChunkConfig, chunk_text, extract_text_from_file
@@ -43,12 +43,18 @@ def _sentence_transformer_embedding() -> embedding_functions.SentenceTransformer
     )
 
 
-def _ensure_collection(client: chromadb.PersistentClient) -> Collection:
+def _ensure_collection(client: Any) -> Any:
     embedding_fn = _sentence_transformer_embedding()
+    # Prefer robust API that works across versions
     try:
-        collection = client.get_collection(name=COLLECTION_NAME, embedding_function=embedding_fn)
-    except (InvalidCollectionException, CollectionNotFoundError, ValueError):
-        collection = client.create_collection(name=COLLECTION_NAME, embedding_function=embedding_fn)
+        # Newer Chroma provides get_or_create_collection
+        collection = client.get_or_create_collection(name=COLLECTION_NAME, embedding_function=embedding_fn)
+    except AttributeError:
+        # Fallback for older versions
+        try:
+            collection = client.get_collection(name=COLLECTION_NAME, embedding_function=embedding_fn)
+        except Exception:
+            collection = client.create_collection(name=COLLECTION_NAME, embedding_function=embedding_fn)
     return collection
 
 
@@ -67,12 +73,13 @@ def build_index(data_dir: Path, out_dir: Path, chunk_config: ChunkConfig | None 
         raise FileNotFoundError(f"Data directory not found: {data_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    client = chromadb.PersistentClient(path=str(out_dir))
+    client: Any = chromadb.PersistentClient(path=str(out_dir))
 
     # Recreate the collection from scratch to avoid duplicates.
     try:
         client.delete_collection(COLLECTION_NAME)
-    except CollectionNotFoundError:
+    except Exception:
+        # If collection does not exist or API differs, ignore and continue
         pass
 
     collection = _ensure_collection(client)
@@ -86,7 +93,7 @@ def build_index(data_dir: Path, out_dir: Path, chunk_config: ChunkConfig | None 
 
     ids: List[str] = []
     documents: List[str] = []
-    metadatas: List[dict[str, object]] = []
+    metadatas: List[Mapping[str, str | int | float | bool]] = []
 
     for file_index, file_path in enumerate(tqdm(files, desc="Indexing documents")):
         try:
@@ -107,7 +114,7 @@ def build_index(data_dir: Path, out_dir: Path, chunk_config: ChunkConfig | None 
                 {
                     "source": str(file_path.resolve()),
                     "title": file_path.stem,
-                    "chunk_index": chunk_order,
+                    "chunk_index": int(chunk_order),
                 }
             )
 
@@ -131,7 +138,7 @@ def search(query: str, k: int = 5, index_dir: Path | None = None) -> List[dict[s
             f"Index directory '{target_dir}' not found. Build the index with the --build command first."
         )
 
-    client = chromadb.PersistentClient(path=str(target_dir))
+    client: Any = chromadb.PersistentClient(path=str(target_dir))
     collection = _ensure_collection(client)
 
     results = collection.query(query_texts=[query], n_results=k)
